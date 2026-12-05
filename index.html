@@ -150,8 +150,7 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
 .gkb button.g{background:#5e9670;color:#fff}.gkb button.y{background:#e8c45a}.gkb button.n{background:#a7a1a8;color:#fff}
 .gbtns{justify-content:center}
 .mnow{background:#3f3646;color:#fff;font-size:13px;padding:6px 10px;margin:8px 0}
-.mbox{margin:8px 0}.mbox iframe,.mbox>div{width:100%;aspect-ratio:16/9;height:auto;border:3px solid var(--line);display:block}
-.mbox:empty{display:none}
+.mbox{position:fixed;left:-9999px;top:0;width:240px;height:135px;overflow:hidden;opacity:0;pointer-events:none}.mbox iframe,.mbox>div{width:240px;height:135px;border:0}
 .mq{margin:8px 0 0;padding-left:20px;font-size:13px;max-height:160px;overflow:auto}.mq li{padding:2px 0}.mq small{color:var(--muted)}
 .mtoast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#fffdf8;border:3px solid var(--line);box-shadow:0 4px 0 var(--sh);padding:8px 14px;font-size:14px;max-width:92vw;animation:mt 5s steps(1) forwards}
 @keyframes mt{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
@@ -909,7 +908,7 @@ const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/s
 function mToast(t){document.querySelectorAll('.mtoast').forEach(x=>x.remove());const d=document.createElement('div');d.className='mtoast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5200)}
 async function mTitle(item){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+item.v));if(r.ok){const j=await r.json();item.t=String(j.title||'').slice(0,80);drawQ()}}catch(e){}}
 function addSong(v,n){const item={v,n:String(n||'친구').slice(0,12),t:''};MQ.push(item);mTitle(item);if(!mCur)playNext();else{mToast(`${item.n}님이 노래를 신청했어요! (대기 ${MQ.length}번째)`);drawQ()}}
-function drawQ(){$('mNow').hidden=!mCur;if(mCur)$('mNow').textContent=`지금 곡: ${mCur.n}님이 신청해주신 곡입니다!${mCur.t?' · '+mCur.t:''}`;
+function drawQ(){$('mNow').hidden=!mCur;if(mCur)$('mNow').textContent=`${mOn?'♪ 재생 중':'♪ 소리 꺼짐'} · ${mCur.n}님이 신청해주신 곡입니다!${mCur.t?' · '+mCur.t:''}`;
  $('mQ').innerHTML=MQ.map(x=>`<li>${esc(x.t||'신청곡')} <small>· ${esc(x.n)}님 신청</small></li>`).join('');
  $('mListen').textContent=mOn?'같이 듣기 끄기':'같이 듣기 켜기';$('mListen').setAttribute('aria-pressed',mOn);$('mSkip').disabled=!mCur&&!MQ.length}
 function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();return new Promise(res=>{window.onYouTubeIframeAPIReady=res;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)})}
