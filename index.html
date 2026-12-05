@@ -149,6 +149,12 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
 .gkb button.w{max-width:64px;font-size:12px}
 .gkb button.g{background:#5e9670;color:#fff}.gkb button.y{background:#e8c45a}.gkb button.n{background:#a7a1a8;color:#fff}
 .gbtns{justify-content:center}
+.mnow{background:#3f3646;color:#fff;font-size:13px;padding:6px 10px;margin:8px 0}
+.mbox{margin:8px 0}.mbox iframe,.mbox>div{width:100%;aspect-ratio:16/9;height:auto;border:3px solid var(--line);display:block}
+.mbox:empty{display:none}
+.mq{margin:8px 0 0;padding-left:20px;font-size:13px;max-height:160px;overflow:auto}.mq li{padding:2px 0}.mq small{color:var(--muted)}
+.mtoast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#fffdf8;border:3px solid var(--line);box-shadow:0 4px 0 var(--sh);padding:8px 14px;font-size:14px;max-width:92vw;animation:mt 5s steps(1) forwards}
+@keyframes mt{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
 .tprev{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--muted)}.tprev svg{width:100%;height:auto;display:block}
 .tier{display:inline-block;margin-top:3px;font-style:normal;font-size:11px;padding:0 5px;border:2px solid var(--ol);background:#fff3b0}
 .tier.t2{background:#ffd0b0}.tier.t3{background:#ffe07a}
@@ -235,6 +241,15 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
    <label class="tg"><input type="checkbox" id="alPoke"> 콕 찌르기 알림</label>
    <label for="pg">나를 콕 찌를 수 있는 간격</label>
    <select id="pg"><option value="0">제한 없음</option><option value="1">1분마다</option><option value="3">3분마다</option><option value="5">5분마다</option><option value="10">10분마다</option><option value="30">30분마다</option></select>
+  </div>
+  <div class="pan">
+   <h2>노래 신청</h2>
+   <form id="mF" class="inv"><input id="mIn" placeholder="유튜브 링크 붙여넣기" autocomplete="off" aria-label="유튜브 링크"><button class="pri">신청</button></form>
+   <div id="mNow" class="mnow" hidden></div>
+   <div id="mBox" class="mbox"></div>
+   <div class="row"><button id="mListen" aria-pressed="false">같이 듣기 켜기</button><button id="mSkip">다음 곡</button></div>
+   <ol id="mQ" class="mq"></ol>
+   <p class="note">신청곡은 방 친구 모두에게 알림이 가요. 소리는 각자 "같이 듣기"를 켤 때만 나와요.</p>
   </div>
   <div class="pan">
    <h2>친구 초대</h2>
@@ -719,6 +734,10 @@ async function onMsg(t,payload){
   let d;try{d=await dec(payload)}catch(e){return}
   const text=String(d.text||'').slice(0,200).trim();if(!text)return;
   addChat(p.pr.n,text,false);say(id,text);
+ }else if(kind==='m'){
+  const p=peers[id];if(id===myId||!p||banned[p.pr.dev])return;
+  let d;try{d=await dec(payload)}catch(e){return}
+  if(typeof d.v!=='string'||!/^[A-Za-z0-9_-]{11}$/.test(d.v))return;addSong(d.v,p.pr.n);
  }else if(kind==='p'&&id===myId){
   let d;try{d=await dec(payload)}catch(e){return}
   const from=String(d.from||'친구').slice(0,12);const fd=String(d.dev||id).slice(0,24);
@@ -883,6 +902,27 @@ $('gameBtn').onclick=gOpen;$('gClose').onclick=gClose;
 addEventListener('keydown',e=>{if($('game').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Escape')return gClose();if(e.key==='Enter'){e.preventDefault();return gKey('입력')}if(e.key==='Backspace'){e.preventDefault();return gKey('지우기')}
  const k=(e.shiftKey&&KSHIFT[e.code])||KCODE[e.code];if(k){e.preventDefault();gKey(k)}});
+
+// ---------- song requests ----------
+const MQ=[];let mCur=null,mOn=false,yt=null,ytReady=false,lastReq=0;
+const ytId=u=>{u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:/^[A-Za-z0-9_-]{11}$/.test(u)?u:null};
+function mToast(t){document.querySelectorAll('.mtoast').forEach(x=>x.remove());const d=document.createElement('div');d.className='mtoast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),5200)}
+async function mTitle(item){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+item.v));if(r.ok){const j=await r.json();item.t=String(j.title||'').slice(0,80);drawQ()}}catch(e){}}
+function addSong(v,n){const item={v,n:String(n||'친구').slice(0,12),t:''};MQ.push(item);mTitle(item);if(!mCur)playNext();else{mToast(`${item.n}님이 노래를 신청했어요! (대기 ${MQ.length}번째)`);drawQ()}}
+function drawQ(){$('mNow').hidden=!mCur;if(mCur)$('mNow').textContent=`지금 곡: ${mCur.n}님이 신청해주신 곡입니다!${mCur.t?' · '+mCur.t:''}`;
+ $('mQ').innerHTML=MQ.map(x=>`<li>${esc(x.t||'신청곡')} <small>· ${esc(x.n)}님 신청</small></li>`).join('');
+ $('mListen').textContent=mOn?'같이 듣기 끄기':'같이 듣기 켜기';$('mListen').setAttribute('aria-pressed',mOn);$('mSkip').disabled=!mCur&&!MQ.length}
+function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();return new Promise(res=>{window.onYouTubeIframeAPIReady=res;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)})}
+async function mPlay(){if(!mOn||!mCur)return;await loadYT();
+ if(!yt){$('mBox').innerHTML='<div id="ytp"></div>';yt=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:mCur.v,playerVars:{autoplay:1,playsinline:1,rel:0},events:{onStateChange:e=>{if(e.data===0)playNext()},onError:()=>playNext()}})}
+ else yt.loadVideoById(mCur.v)}
+function playNext(){mCur=MQ.shift()||null;drawQ();if(mCur){mToast(`${mCur.n}님이 신청해주신 곡입니다!`);mPlay()}else if(yt){try{yt.stopVideo()}catch(e){}}}
+$('mF').addEventListener('submit',async e=>{e.preventDefault();const v=ytId($('mIn').value);if(!v)return toast('유튜브 링크를 확인해 주세요');
+ if(Date.now()-lastReq<15000)return toast('신청은 15초에 한 곡씩 할 수 있어요');lastReq=Date.now();$('mIn').value='';
+ addSong(v,S.n||'나');if(online&&!kicked){try{client.publish(topic+'/m/'+myId,await enc({v}))}catch(err){}}});
+$('mListen').onclick=()=>{mOn=!mOn;drawQ();if(mOn){if(!mCur)playNext();else mPlay()}else if(yt){try{yt.pauseVideo()}catch(e){}}};
+$('mSkip').onclick=()=>playNext();
+drawQ();
 
 // ---------- invite ----------
 async function copyLink(){const v=$('invite').value;try{await navigator.clipboard.writeText(v);toast('초대 링크를 복사했어요! 친구에게 보내주세요')}catch(e){$('invite').select();toast('링크를 길게 눌러 복사해 주세요')}}
