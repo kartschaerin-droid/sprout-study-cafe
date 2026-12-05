@@ -621,7 +621,8 @@ const clock=s=>{s=Math.floor(Math.max(0,s));const h=Math.floor(s/3600);return h?
 const base=()=>P.phase==='focus'&&P.running?'study':'break';
 const freeDk=()=>S.ext||!!(DESKS[S.dk]||{}).free;
 let gaming=false;const myNc=()=>gaming||!!(DESKS[S.dk]||{}).nc;const ncOf=pr=>!!(pr.gm||(DESKS[pr.dk]||{}).nc);
-const eff=()=>document.hidden&&!freeDk()&&!pipWin?(base()==='study'?'away':'out'):S.sleep?'sleep':base();
+let pipWin=null,vpip=false;const pipOn=()=>!!(pipWin||vpip);
+const eff=()=>document.hidden&&!freeDk()&&!pipOn()?(base()==='study'?'away':'out'):S.sleep?'sleep':base();
 
 $('nm').value=S.n;$('sb').value=S.sub;$('iv').value=String(S.iv);$('pSet').value=S.set;$('mvol').value=S.mv;
 function drawPick(){
@@ -885,8 +886,8 @@ let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('sho
 // ---------- focus watch ----------
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){hiddenAt=Date.now();if(base()==='study'&&!freeDk()&&!pipWin){S.dc++;S.ss=0;save()}}
- else if(hiddenAt&&base()==='study'&&!freeDk()&&!pipWin&&S.alDz){toast(`딴짓 ${Math.max(1,Math.round((Date.now()-hiddenAt)/60000))}분 들켰어요! 친구들도 봤어요`);lastIn=Date.now()}
+ if(document.hidden){hiddenAt=Date.now();if(base()==='study'&&!freeDk()&&!pipOn()){S.dc++;S.ss=0;save()}}
+ else if(hiddenAt&&base()==='study'&&!freeDk()&&!pipOn()&&S.alDz){toast(`딴짓 ${Math.max(1,Math.round((Date.now()-hiddenAt)/60000))}분 들켰어요! 친구들도 봤어요`);lastIn=Date.now()}
  pub();render()});
 let lastIn=Date.now(),chkUntil=0;
 ['pointermove','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now()},{passive:true}));
@@ -982,9 +983,14 @@ $('todo').addEventListener('change',e=>{const c=e.target.closest('[data-ti]');if
 drawTodo();
 
 // ---------- 작은 창 (PIP) ----------
-let pipWin=null,pipSig='';
+let pipSig='';
 async function openPip(){if(pipWin){pipWin.close();return}
- if(!('documentPictureInPicture' in window))return toast('작은 창은 크롬이나 엣지 최신 버전에서 쓸 수 있어요');
+ if(!('documentPictureInPicture' in window)){
+  if(vpip){try{await document.exitPictureInPicture()}catch(e){}return}
+  if(!document.pictureInPictureEnabled||!pv)return toast('이 브라우저는 작은 창을 지원하지 않아요. 크롬, 엣지, 사파리에서 써 주세요');
+  drawPipCanvas();
+  try{if(pv.paused)pv.play().catch(()=>{});await pv.requestPictureInPicture();vpip=true;$('pipBtn').textContent='작은 창 닫기';pub();render()}catch(e){toast('작은 창을 열지 못했어요. 한 번 더 눌러 주세요')}
+  return}
  try{pipWin=await documentPictureInPicture.requestWindow({width:300,height:360})}catch(e){return toast('작은 창을 열지 못했어요')}
  const d=pipWin.document;d.title='새싹 스터디카페';
  document.querySelectorAll('link[rel=stylesheet],style').forEach(n=>d.head.appendChild(n.cloneNode(true)));
@@ -1000,6 +1006,24 @@ function drawPip(){if(!pipWin)return;const d=pipWin.document,me=list().find(x=>x
  d.getElementById('ppB').textContent=$('pStart').textContent;
  d.getElementById('ppF').innerHTML=list().filter(x=>!x.me).map(x=>`<li><span>${esc(x.pr.n)}</span><span>${esc(timeText(x))}</span></li>`).join('')}
 $('pipBtn').onclick=openPip;
+// 영상 방식 작은 창 (사파리 등 문서 PIP가 없는 브라우저)
+let pv=null,pc=null,pctx=null,pImg=null,pImgSig='';
+function drawPipCanvas(){if(!pctx)return;const me=list().find(x=>x.me);const W=360,H=270;
+ pctx.fillStyle='#faf6ef';pctx.fillRect(0,0,W,H);pctx.fillStyle='#3f3646';pctx.fillRect(0,0,W,4);pctx.fillRect(0,H-4,W,4);
+ if(me){const lk={stk:me.pr.tk[0],dk:me.pr.dk,acc:me.pr.h,ex:me.pr.ce===2?'love':me.pr.ce?'sparkle':me.pr.ex,gl:me.pr.gl,tier:tierOf(S.td),focus:me.pr.st==='study'&&S.ss>=600};
+  const sg=[me.pr.st,JSON.stringify(lk),me.pr.a,me.pr.c].join('|');
+  if(sg!==pImgSig){pImgSig=sg;const im=new Image();im.onload=()=>{pImg=im};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(seatSVG(me.pr.a,COL(me.pr.c),me.pr.st,lk).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" '))}}
+ pctx.imageSmoothingEnabled=false;if(pImg)pctx.drawImage(pImg,80,6,200,150);
+ const l=pLeft();pctx.fillStyle='#3f3646';pctx.textAlign='center';pctx.font='44px Galmuri11, monospace';pctx.fillText(isSW()?clock(l):mmss(l),W/2,205);
+ pctx.font='16px Galmuri11, monospace';pctx.fillStyle='#5e9670';pctx.fillText($('phase').textContent+' · 오늘 '+fmt(S.td),W/2,236);
+ const fr=list().filter(x=>!x.me).length;pctx.fillStyle='#867b85';pctx.font='13px Galmuri11, monospace';pctx.fillText(fr?`친구 ${fr}명과 공부 중`:'새싹 스터디카페',W/2,258)}
+if(!('documentPictureInPicture' in window)&&document.pictureInPictureEnabled){try{
+ pc=document.createElement('canvas');pc.width=360;pc.height=270;pctx=pc.getContext('2d');
+ pv=document.createElement('video');pv.muted=true;pv.playsInline=true;pv.setAttribute('playsinline','');pv.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:3px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(pv);
+ drawPipCanvas();pv.srcObject=pc.captureStream(4);pv.play().catch(()=>{});
+ pv.addEventListener('leavepictureinpicture',()=>{vpip=false;$('pipBtn').textContent='작은 창';pub();render()});
+ setInterval(()=>{if(vpip||tick%10===0)drawPipCanvas()},250)}catch(e){pv=null}}
+
 
 // ---------- 자동 업데이트 (기록 유지) ----------
 let verBase=null,updReady=false,updTold=false;
@@ -1007,8 +1031,8 @@ const hashStr=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;
 async function checkVer(){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const h=hashStr(await r.text());if(verBase===null)verBase=h;else if(h!==verBase)updReady=true}catch(e){}}
 checkVer();setInterval(checkVer,60000);
 function tryUpdate(){if(!updReady)return;const ae=document.activeElement;
- const busy=pipWin||mOn||!$('game').hidden||!$('vow').hidden||!$('join').hidden||!$('chk').hidden||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.value);
- if(busy){if(!updTold){updTold=true;toast(pipWin||mOn?'새 기능이 준비됐어요! 작은 창이나 노래를 끄면 자동으로 적용돼요':'새 기능이 준비됐어요! 잠시 뒤 자동으로 적용돼요')}return}
+ const busy=pipOn()||mOn||!$('game').hidden||!$('vow').hidden||!$('join').hidden||!$('chk').hidden||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.value);
+ if(busy){if(!updTold){updTold=true;toast(pipOn()||mOn?'새 기능이 준비됐어요! 작은 창이나 노래를 끄면 자동으로 적용돼요':'새 기능이 준비됐어요! 잠시 뒤 자동으로 적용돼요')}return}
  save();try{sessionStorage.setItem('sscafe-auto','1')}catch(e){}location.reload()}
 
 // ---------- 딴짓 초기화 (하루 1번, 다짐 문장) ----------
