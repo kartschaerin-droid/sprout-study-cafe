@@ -199,7 +199,7 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
    <div class="pomo" id="pomo"><span id="tomato"></span><div><span id="phase">집중 준비</span><b id="pTime">25:00</b></div></div>
    <div class="row"><button class="pri" id="pStart">시작</button><button id="pSkip">건너뛰기</button><button id="pReset">처음으로</button></div>
    <label for="pSet">시간 설정</label>
-   <select id="pSet"><option value="25-5">집중 25분 · 휴식 5분</option><option value="50-10">집중 50분 · 휴식 10분</option><option value="15-3">집중 15분 · 휴식 3분</option><option value="1-1">테스트용 1분 · 1분</option></select>
+   <select id="pSet"><option value="25-5">집중 25분 · 휴식 5분</option><option value="50-10">집중 50분 · 휴식 10분</option><option value="15-3">집중 15분 · 휴식 3분</option><option value="1-1">테스트용 1분 · 1분</option><option value="sw">스톱워치 (시간 제한 없음)</option></select>
    <div class="stats"><span>오늘 뽀모 <b id="pDone">0</b>개</span><span>집중 <b id="myToday">0:00</b></span><span>딴짓 <b id="myDc">0</b>회</span></div>
   </div>
   <div class="pan">
@@ -247,6 +247,8 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
    <div id="mNow" class="mnow" hidden></div>
    <div id="mBox" class="mbox"></div>
    <div class="row"><button id="mListen" aria-pressed="false">같이 듣기 켜기</button><button id="mSkip">다음 곡</button></div>
+   <label for="mVol">노래 볼륨</label>
+   <input id="mVol" type="range" min="0" max="100" step="1">
    <ol id="mQ" class="mq"></ol>
    <p class="note">신청곡은 방 친구 모두에게 알림이 가요. 소리는 각자 "같이 듣기"를 켤 때만 나와요.</p>
   </div>
@@ -568,15 +570,17 @@ const TOMATO=['...gg...','..gGGg..','.rrrrrr.','rrrwrrrr','rrwrrrrr','rrrrrrrr',
 })();
 
 // ---------- my state ----------
-let S={n:'',an:'mochi',hat:'none',ex:'basic',gl:'none',dk:'basic',c:'mint',sub:'',td:0,dc:0,iv:10,day:dayKey(),done:0,set:'25-5',vols:{},mv:70,alDz:true,alPoke:true,pg:5,dd:'',ddn:''};
+let S={n:'',an:'mochi',hat:'none',ex:'basic',gl:'none',dk:'basic',c:'mint',sub:'',td:0,dc:0,iv:10,day:dayKey(),done:0,set:'25-5',vols:{},mv:70,alDz:true,alPoke:true,pg:5,mvol:60,dd:'',ddn:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sscafe2')||'{}'))}catch(e){}
 if(S.hat==='glasses'){S.hat='none';S.gl='square'}if(!ACCS[S.hat])S.hat='none';if(!EXS[S.ex])S.ex='basic';if(!DESKS[S.dk])S.dk='basic';if(!GLS[S.gl])S.gl='none';if(!AN[S.an])S.an='mochi';if(!COLS[S.c])S.c='mint';
 const newDay=()=>{if(S.day!==dayKey()){S.day=dayKey();S.td=0;S.dc=0;S.done=0}};newDay();
 S.ss=0;S.sleep=false;
 const save=()=>{try{const {ss,sleep,...k}=S;localStorage.setItem('sscafe2',JSON.stringify(k))}catch(e){}};
-const mins=()=>S.set.split('-').map(Number);
+const isSW=()=>S.set==='sw';
+const mins=()=>isSW()?[0,0]:S.set.split('-').map(Number);
 const P={phase:'focus',running:false,endAt:0,left:mins()[0]*60};
-const pLeft=()=>P.running?Math.max(0,(P.endAt-Date.now())/1000):P.left;
+const pLeft=()=>isSW()?(P.running?P.left+(Date.now()-P.endAt)/1000:P.left):P.running?Math.max(0,(P.endAt-Date.now())/1000):P.left;
+const clock=s=>{s=Math.floor(Math.max(0,s));const h=Math.floor(s/3600);return h?h+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):mmss(s)};
 const base=()=>P.phase==='focus'&&P.running?'study':'break';
 const freeDk=()=>!!(DESKS[S.dk]||{}).free;
 let gaming=false;const myNc=()=>gaming||!!(DESKS[S.dk]||{}).nc;const ncOf=pr=>!!(pr.gm||(DESKS[pr.dk]||{}).nc);
@@ -610,22 +614,22 @@ function changed(){save();pub();render()}
 
 // ---------- pomodoro ----------
 function drawTier(){const t=tierOf(S.td),nx=TIERS[t+1];const el=$('tierNote');if(!el)return;
- el.textContent=(t?`지금 모습: ${TIERS[t].k}. `:'')+(nx?`오늘 ${nx.h}시간 공부하면 '${nx.k}' 모습이 돼요 (${Math.ceil((nx.h*3600-S.td)/60)}분 남음). 10분 넘게 집중하면 눈빛이 바뀌어요. 공부 시간은 뽀모도로 집중 중일 때만 쌓여요.`:'오늘 최고 단계 달성! 10분 넘게 집중하면 눈빛이 바뀌어요.')}
+ el.textContent=(t?`지금 모습: ${TIERS[t].k}. `:'')+(nx?`오늘 ${nx.h}시간 공부하면 '${nx.k}' 모습이 돼요 (${Math.ceil((nx.h*3600-S.td)/60)}분 남음). 10분 넘게 집중하면 눈빛이 바뀌어요. 공부 시간은 뽀모도로나 스톱워치로 집중 중일 때만 쌓여요.`:'오늘 최고 단계 달성! 10분 넘게 집중하면 눈빛이 바뀌어요.')}
 function drawPomo(){drawTier();
- const l=pLeft();$('pTime').textContent=mmss(l);
- $('phase').textContent=P.phase==='focus'?(P.running?'집중 중':'집중 준비'):(P.running?'휴식 중':'휴식 준비');
+ const l=pLeft();$('pTime').textContent=isSW()?clock(l):mmss(l);$('pSkip').hidden=isSW();
+ $('phase').textContent=isSW()?(P.running?'스톱워치 집중 중':(l>0?'스톱워치 멈춤':'스톱워치 준비')):P.phase==='focus'?(P.running?'집중 중':'집중 준비'):(P.running?'휴식 중':'휴식 준비');
  $('pomo').classList.toggle('brk',P.phase==='break');
- $('pStart').textContent=P.running?'일시정지':(l<(P.phase==='focus'?mins()[0]:mins()[1])*60?'계속':'시작');
+ $('pStart').textContent=P.running?'일시정지':isSW()?(l>0?'계속':'시작'):(l<(P.phase==='focus'?mins()[0]:mins()[1])*60?'계속':'시작');
  $('pDone').textContent=S.done;$('myToday').textContent=fmt(S.td);$('myDc').textContent=S.dc;
- document.title=P.running?`${mmss(l)} ${P.phase==='focus'?'집중':'휴식'} · 새싹 스터디카페`:'새싹 스터디카페';
+ document.title=P.running?`${isSW()?clock(l):mmss(l)} ${P.phase==='focus'?'집중':'휴식'} · 새싹 스터디카페`:'새싹 스터디카페';
 }
 $('pStart').onclick=()=>{audio();
  if(P.running){P.left=pLeft();P.running=false;S.ss=0}
- else{if(P.phase==='focus'&&!S.n){toast('닉네임을 먼저 적어주세요');$('nm').focus();return}P.endAt=Date.now()+P.left*1000;P.running=true;S.sleep=false;lastIn=Date.now()}
+ else{if(P.phase==='focus'&&!S.n){toast('닉네임을 먼저 적어주세요');$('nm').focus();return}P.endAt=isSW()?Date.now():Date.now()+P.left*1000;P.running=true;S.sleep=false;lastIn=Date.now()}
  drawPomo();pub();render()};
 $('pSkip').onclick=()=>{nextPhase(false)};
 $('pReset').onclick=()=>{P.phase='focus';P.running=false;P.left=mins()[0]*60;S.ss=0;drawPomo();pub();render()};
-$('pSet').onchange=()=>{S.set=$('pSet').value;save();if(!P.running){P.left=(P.phase==='focus'?mins()[0]:mins()[1])*60;drawPomo()}};
+$('pSet').onchange=()=>{const was=isSW();S.set=$('pSet').value;save();if(was||isSW()){P.running=false;P.phase='focus';P.left=isSW()?0:mins()[0]*60;S.ss=0;drawPomo();pub();render()}else if(!P.running){P.left=(P.phase==='focus'?mins()[0]:mins()[1])*60;drawPomo()}};
 function nextPhase(auto){
  if(P.phase==='focus'){if(auto){S.done++;save();chime(2);toast('뽀모 하나 완료! 휴식 시작')}P.phase='break';P.left=mins()[1]*60;P.endAt=Date.now()+P.left*1000;P.running=auto}
  else{if(auto){chime(3);toast('휴식 끝! 시작을 누르면 다시 집중해요')}P.phase='focus';P.left=mins()[0]*60;P.running=false}
@@ -702,10 +706,10 @@ async function joinRoom(key){
 }
 async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,te(JSON.stringify(o))));const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return u}
 async function dec(b){const u=new Uint8Array(b);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},aes,u.slice(12))))}
-function mine(){return{n:S.n,a:S.an,h:S.hat,ex:S.ex,gl:S.gl,dk:S.dk,c:S.c,sub:S.sub,st:eff(),td:Math.floor(S.td),dc:S.dc,ss:Math.floor(S.ss),ph:P.phase,pl:Math.floor(pLeft()),run:P.running,pd:S.done,dev:myDev,op:ownProof,pg:S.pg,gm:gaming?1:0,dy:S.day,dd:S.dd,ddn:S.ddn}}
+function mine(){return{n:S.n,a:S.an,h:S.hat,ex:S.ex,gl:S.gl,dk:S.dk,c:S.c,sub:S.sub,st:eff(),td:Math.floor(S.td),dc:S.dc,ss:Math.floor(S.ss),ph:P.phase,pl:Math.floor(pLeft()),run:P.running,pd:S.done,dev:myDev,op:ownProof,pg:S.pg,gm:gaming?1:0,sw:isSW()?1:0,dy:S.day,dd:S.dd,ddn:S.ddn}}
 let pubBusy=false;
 async function pub(){if(!client||!online||!aes||pubBusy||kicked)return;pubBusy=true;try{client.publish(topic+'/u/'+myId,await enc(mine()))}catch(e){}pubBusy=false}
-function clean(p){p=p||{};return{n:String(p.n||'').slice(0,12)||'이름없음',a:AN[p.a]?p.a:'mochi',h:ACCS[p.h]?p.h:'none',ex:EXS[p.ex]?p.ex:'basic',gl:GLS[p.gl]?p.gl:'none',dk:DESKS[p.dk]?p.dk:'basic',c:COLS[p.c]?p.c:'mint',sub:String(p.sub||'').slice(0,20),st:STS.includes(p.st)?p.st:'break',td:+p.td||0,dc:+p.dc||0,ss:+p.ss||0,ph:p.ph==='break'?'break':'focus',pl:+p.pl||0,run:!!p.run,pd:+p.pd||0,dev:String(p.dev||'').slice(0,24),pg:[0,1,3,5,10,30].includes(+p.pg)?+p.pg:10,gm:p.gm?1:0,dy:/^\d{4}-\d{1,2}-\d{1,2}$/.test(p.dy||'')?p.dy:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(p.dd||'')?p.dd:'',ddn:String(p.ddn||'').slice(0,10)}}
+function clean(p){p=p||{};return{n:String(p.n||'').slice(0,12)||'이름없음',a:AN[p.a]?p.a:'mochi',h:ACCS[p.h]?p.h:'none',ex:EXS[p.ex]?p.ex:'basic',gl:GLS[p.gl]?p.gl:'none',dk:DESKS[p.dk]?p.dk:'basic',c:COLS[p.c]?p.c:'mint',sub:String(p.sub||'').slice(0,20),st:STS.includes(p.st)?p.st:'break',td:+p.td||0,dc:+p.dc||0,ss:+p.ss||0,ph:p.ph==='break'?'break':'focus',pl:+p.pl||0,run:!!p.run,pd:+p.pd||0,dev:String(p.dev||'').slice(0,24),pg:[0,1,3,5,10,30].includes(+p.pg)?+p.pg:10,gm:p.gm?1:0,dy:/^\d{4}-\d{1,2}-\d{1,2}$/.test(p.dy||'')?p.dy:'',dd:/^\d{4}-\d{2}-\d{2}$/.test(p.dd||'')?p.dd:'',ddn:String(p.ddn||'').slice(0,10),sw:p.sw?1:0}}
 function applyBans(){
  if(banned[myDev])return kickedOut();
  for(const id in peers)if(banned[peers[id].pr.dev]){log(`방장이 ${peers[id].pr.n}님을 내보냈어요`,1);delete peers[id]}
@@ -790,11 +794,12 @@ function list(){const now=Date.now();const out=[{key:'me',me:true,pr:mine(),at:n
 const el=x=>x.me?0:(Date.now()-x.at)/1000;
 const liveSec=x=>x.me?S.ss:x.pr.ss+(x.pr.st==='study'&&!ncOf(x.pr)?el(x):0);
 const liveTd=x=>x.me?S.td:(x.pr.dy&&x.pr.dy!==dayKey())?0:x.pr.td+(x.pr.st==='study'&&!ncOf(x.pr)?el(x):0);
-const liveP=x=>x.me?pLeft():Math.max(0,x.pr.pl-(x.pr.run?el(x):0));
+const liveP=x=>x.me?pLeft():x.pr.sw?x.pr.pl+(x.pr.run?el(x):0):Math.max(0,x.pr.pl-(x.pr.run?el(x):0));
+const remT=x=>(x.me?isSW():x.pr.sw)?'스톱워치 '+clock(liveP(x)):'남은 '+mmss(liveP(x));
 function timeText(x){const st=x.pr.st,ago=Math.floor((Date.now()-x.since)/60000);
- if(st==='study'&&x.pr.gm)return '미니게임 중 · 남은 '+mmss(liveP(x));
- if(st==='study'&&ncOf(x.pr))return (DESKS[x.pr.dk].lbl||'휴식')+' 중 · 남은 '+mmss(liveP(x));
- if(st==='study')return '집중 '+fmt(liveSec(x))+' · 남은 '+mmss(liveP(x));
+ if(st==='study'&&x.pr.gm)return '미니게임 중 · '+remT(x);
+ if(st==='study'&&ncOf(x.pr))return (DESKS[x.pr.dk].lbl||'휴식')+' 중 · '+remT(x);
+ if(st==='study')return '집중 '+fmt(liveSec(x))+' · '+remT(x);
  if(st==='away')return x.me?'딴짓 중!':'딴짓 '+ago+'분째';
  if(st==='sleep')return x.me?'졸음 상태':'졸음 '+ago+'분째';
  if(st==='out')return '자리 비움';
@@ -851,7 +856,7 @@ function openChk(){chkUntil=Date.now()+60000;$('chkT').textContent='아직 집�
 $('chkB').onclick=()=>{$('chk').hidden=true;chkUntil=0;lastIn=Date.now();if(S.sleep){S.sleep=false;S.ss=0;toast('다시 집중 모드!')}pub();render()};
 let tick=0;
 setInterval(()=>{tick++;const now=Date.now();newDay();
- if(P.running&&now>=P.endAt)nextPhase(true);
+ if(P.running&&!isSW()&&now>=P.endAt)nextPhase(true);
  if(eff()==='study'&&!chkUntil&&!myNc()){S.td++;S.ss++}
  if(base()==='study'&&!document.hidden&&!S.sleep&&!freeDk()){
   if(!chkUntil&&S.iv&&now-lastIn>S.iv*60000)openChk();
@@ -913,14 +918,15 @@ function drawQ(){$('mNow').hidden=!mCur;if(mCur)$('mNow').textContent=`${mOn?'�
  $('mListen').textContent=mOn?'같이 듣기 끄기':'같이 듣기 켜기';$('mListen').setAttribute('aria-pressed',mOn);$('mSkip').disabled=!mCur&&!MQ.length}
 function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();return new Promise(res=>{window.onYouTubeIframeAPIReady=res;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)})}
 async function mPlay(){if(!mOn||!mCur)return;await loadYT();
- if(!yt){$('mBox').innerHTML='<div id="ytp"></div>';yt=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:mCur.v,playerVars:{autoplay:1,playsinline:1,rel:0},events:{onStateChange:e=>{if(e.data===0)playNext()},onError:()=>playNext()}})}
- else yt.loadVideoById(mCur.v)}
+ if(!yt){$('mBox').innerHTML='<div id="ytp"></div>';yt=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:mCur.v,playerVars:{autoplay:1,playsinline:1,rel:0},events:{onReady:e=>{try{e.target.setVolume(S.mvol)}catch(x){}},onStateChange:e=>{if(e.data===0)playNext()},onError:()=>playNext()}})}
+ else{yt.loadVideoById(mCur.v);try{yt.setVolume(S.mvol)}catch(e){}}}
 function playNext(){mCur=MQ.shift()||null;drawQ();if(mCur){mToast(`${mCur.n}님이 신청해주신 곡입니다!`);mPlay()}else if(yt){try{yt.stopVideo()}catch(e){}}}
 $('mF').addEventListener('submit',async e=>{e.preventDefault();const v=ytId($('mIn').value);if(!v)return toast('유튜브 링크를 확인해 주세요');
  if(Date.now()-lastReq<15000)return toast('신청은 15초에 한 곡씩 할 수 있어요');lastReq=Date.now();$('mIn').value='';
  addSong(v,S.n||'나');if(online&&!kicked){try{client.publish(topic+'/m/'+myId,await enc({v}))}catch(err){}}});
 $('mListen').onclick=()=>{mOn=!mOn;drawQ();if(mOn){if(!mCur)playNext();else mPlay()}else if(yt){try{yt.pauseVideo()}catch(e){}}};
 $('mSkip').onclick=()=>playNext();
+$('mVol').value=S.mvol;$('mVol').oninput=()=>{S.mvol=+$('mVol').value;try{yt&&yt.setVolume(S.mvol)}catch(e){}};$('mVol').onchange=save;
 drawQ();
 
 // ---------- invite ----------
