@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>새싹 스터디카페</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1030;--panel:#18214f;--panel2:#202b63;--line:#2f3c80;--text:#e9ecff;--muted:#9aa3d6;
+--mint:#5EE6C0;--red:#ff5d73;--yellow:#ffd45e;--ol:#2a2440;--wood:#c98b52;--wood2:#8a5432}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.6 Galmuri11,Galmuri9,monospace;overflow-x:clip;min-height:100vh}
+svg{shape-rendering:crispEdges;image-rendering:pixelated}
+.stars{position:fixed;inset:0;z-index:-1;background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 140px 90px,#cfe,transparent),radial-gradient(1px 1px at 80px 160px,#fff,transparent),radial-gradient(2px 2px at 220px 40px,#ffe9a8,transparent),radial-gradient(1px 1px at 300px 200px,#fff,transparent),radial-gradient(2px 2px at 360px 120px,#bdf,transparent),linear-gradient(180deg,#0b1030,#0d1440);background-size:400px 260px,400px 260px,400px 260px,400px 260px,400px 260px,400px 260px,100% 100%;animation:tw 6s steps(3) infinite}
+@keyframes tw{50%{opacity:.75}}
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px max(3vw,14px);background:rgba(11,16,48,.92);border-bottom:4px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:44px;height:40px;display:block}
+h1{font:400 clamp(22px,3.4vw,32px)/1.1 Galmuri11,monospace;margin:0;color:var(--mint)}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:3px solid var(--line);padding:6px 12px;font-size:13px;box-shadow:0 4px 0 #070a22;white-space:nowrap}
+.dot{width:10px;height:10px;background:var(--muted)}.on .dot{background:var(--mint);animation:tw 1.2s steps(2) infinite}.bad .dot{background:var(--red)}
+main{max-width:1320px;margin:auto;padding:22px max(3vw,12px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.left{display:grid;gap:22px}
+.room{border:4px solid var(--ol);box-shadow:inset 0 0 0 10px var(--wood),inset 0 0 0 14px var(--wood2),0 6px 0 #070a22;background:#f6ecd6;position:relative}
+.room::before,.room::after{content:"";position:absolute;width:18px;height:18px;background:#5a4a5e;border:3px solid var(--ol);top:-4px;left:-4px;z-index:2}
+.room::after{left:auto;right:-4px}
+.wall{margin:14px 14px 0;background:#f3dcc0;border-bottom:4px solid var(--ol)}
+.wall svg{display:block;width:100%;height:auto}
+.floor{margin:0 14px 14px;padding:18px clamp(10px,2vw,22px) 22px;background:conic-gradient(#f6ecd6 25%,#ecdcbc 0 50%,#f6ecd6 0 75%,#ecdcbc 0) 0 0/36px 36px}
+#seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 16px}
+.seat{position:relative;text-align:center;color:var(--ol);padding-top:26px}
+.seat svg{width:100%;height:auto;display:block}
+.bubble{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--ol);padding:0 8px;font-size:12px;white-space:nowrap;box-shadow:0 3px 0 var(--ol);z-index:2}
+.bubble:empty{display:none}
+.st-away .bubble,.st-sleep .bubble{background:var(--red);color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{transform:translateX(-50%) translateY(-3px)}}
+.plate{display:inline-block;max-width:100%;margin-top:6px;background:#fff8ea;border:3px solid var(--ol);padding:2px 10px;box-shadow:0 3px 0 var(--ol)}
+.me .plate{background:var(--mint)}
+.plate b{font-weight:400;font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate span{display:block;font-size:12px;color:#6b5a6e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{margin-top:6px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ol)}
+.st-away .tm,.st-sleep .tm{color:#d8344b}
+.empty{opacity:.55}
+button,select,input{font:inherit;font-size:16px;color:var(--text)}
+button{min-height:44px;background:var(--panel2);border:3px solid var(--line);padding:6px 12px;cursor:pointer;box-shadow:0 4px 0 #070a22}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #070a22}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button.pri{background:var(--mint);border-color:var(--mint);color:var(--bg)}
+button.sel{background:var(--yellow);border-color:var(--yellow);color:var(--bg)}
+.poke{min-height:34px;font-size:13px;padding:2px 10px;margin-top:6px;background:#fff8ea;color:var(--ol);border-color:var(--ol);box-shadow:0 3px 0 var(--ol)}
+aside{display:grid;gap:18px;align-content:start}
+.pan{background:var(--panel);border:3px solid var(--line);padding:16px;box-shadow:0 6px 0 #070a22}
+h2{font:400 17px/1.3 Galmuri11,monospace;color:var(--mint);margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select{width:100%;min-height:44px;background:var(--bg);border:3px solid var(--line);padding:6px 10px}
+input[type=range]{min-height:24px;padding:0;border:0;background:transparent;accent-color:var(--mint)}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{padding:4px;min-height:52px}.pick svg{width:100%;height:40px;display:block}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cols button{min-height:40px;padding:0}
+.cols button.sel{outline:3px solid #fff;outline-offset:-7px}
+.row{display:flex;gap:8px;margin-top:12px}.row button{flex:1}
+.pomo{display:flex;align-items:center;gap:14px}
+.pomo svg{width:64px;height:64px;flex:none}
+.pomo b{display:block;font:400 clamp(40px,5vw,52px)/1 Galmuri11,monospace;font-variant-numeric:tabular-nums;color:var(--yellow)}
+.pomo.brk b{color:var(--mint)}
+.pomo span{color:var(--muted);font-size:13px}
+.stats{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);font-size:13px;color:var(--muted)}
+.stats b{color:var(--text);font-weight:400}
+.snd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.snd div{background:var(--bg);border:3px solid var(--line);padding:8px}
+.snd button{width:100%;display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;font-size:14px}
+.snd button svg{width:22px;height:22px;flex:none}
+.snd input{margin-top:6px}
+.inv{display:flex;gap:8px}.inv input{font-size:13px}
+.inv button{flex:none}
+ol.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:2px dashed var(--line)}
+.rank li:last-child{border:0}.rank .n{color:var(--yellow);font-size:18px}
+.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .v{text-align:right;white-space:nowrap}
+.rank small{display:block;color:var(--muted);font-size:12px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#log{list-style:none;margin:0;padding:0;font-size:13px;max-height:260px;overflow:auto}
+#log li{padding:5px 0;border-bottom:1px dashed var(--line)}#log time{color:var(--muted);margin-right:6px}
+#log li.bad{color:var(--red)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(160px);background:var(--yellow);color:var(--bg);border:3px solid var(--ol);box-shadow:0 5px 0 var(--ol);padding:12px 18px;font-size:16px;transition:transform .3s steps(4);z-index:40;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.ov{position:fixed;inset:0;background:#05081de6;display:grid;place-items:center;z-index:30;padding:16px}
+.ov[hidden]{display:none}
+.ov .pan{max-width:400px;width:100%;text-align:center}
+#chk b{font:400 52px/1.1 Galmuri11,monospace;color:var(--red);display:block;margin:6px 0}
+#land svg{width:96px;height:90px;display:block;margin:0 auto 10px}
+#land h2{font-size:24px}
+.shake{animation:shake .4s steps(2) 3}
+@keyframes shake{50%{transform:translateX(-6px)}}
+.ch g{transform-box:view-box}
+.st-study .mc{animation:hop 1.2s steps(1) infinite}
+.st-study .pen{animation:hop .4s steps(1) infinite}
+.st-break .steam,.zz,.alert{animation:fl 1.2s steps(2) infinite}
+.st-sleep .mc{transform:translateY(1px)}
+@keyframes hop{50%{transform:translateY(-1px)}}
+@keyframes fl{50%{transform:translateY(-1px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#seats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.duo{grid-template-columns:minmax(0,1fr)}.brand{margin-right:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<header class="top">
+ <div class="brand"><span id="logo"></span><div><h1>새싹 스터디카페</h1><small>같이 켜두는 픽셀 공부방 · 딴짓하면 들켜요</small></div></div>
+ <span class="chip" id="conn"><span class="dot"></span><span id="connT">연결 중…</span></span>
+ <button class="pri" id="copyTop">초대 링크 복사</button>
+</header>
+
+<main>
+ <div class="left">
+  <section class="room" aria-label="스터디카페 방">
+   <div class="wall" id="wall"></div>
+   <div class="floor"><div id="seats"></div></div>
+  </section>
+  <div class="duo">
+   <div class="pan"><h2>오늘의 집중 랭킹</h2><ol class="rank" id="rank"></ol><p class="note">지금 접속한 친구들 기준이에요. 기록은 각자 기기에 하루 동안 저장돼요.</p></div>
+   <div class="pan"><h2>딴짓 감시 로그</h2><ul id="log"><li>아직 조용해요.</li></ul></div>
+  </div>
+ </div>
+ <aside>
+  <div class="pan">
+   <h2>뽀모도로</h2>
+   <div class="pomo" id="pomo"><span id="tomato"></span><div><span id="phase">집중 준비</span><b id="pTime">25:00</b></div></div>
+   <div class="row"><button class="pri" id="pStart">시작</button><button id="pSkip">건너뛰기</button><button id="pReset">처음으로</button></div>
+   <label for="pSet">시간 설정</label>
+   <select id="pSet"><option value="25-5">집중 25분 · 휴식 5분</option><option value="50-10">집중 50분 · 휴식 10분</option><option value="15-3">집중 15분 · 휴식 3분</option><option value="1-1">테스트용 1분 · 1분</option></select>
+   <div class="stats"><span>오늘 뽀모 <b id="pDone">0</b>개</span><span>집중 <b id="myToday">0:00</b></span><span>딴짓 <b id="myDc">0</b>회</span></div>
+  </div>
+  <div class="pan">
+   <h2>ASMR</h2>
+   <div class="snd" id="snd"></div>
+   <label for="mvol">전체 볼륨</label>
+   <input type="range" id="mvol" min="0" max="100" value="70">
+  </div>
+  <div class="pan">
+   <h2>내 자리</h2>
+   <label for="nm">닉네임</label>
+   <input id="nm" maxlength="12" placeholder="예: 채린" autocomplete="off">
+   <label>모자</label>
+   <div class="pick" id="pick"></div>
+   <label>내 색깔</label>
+   <div class="cols" id="cols"></div>
+   <label for="sb">지금 공부하는 것</label>
+   <input id="sb" maxlength="20" placeholder="예: 토익 RC, 미적분" autocomplete="off">
+   <label for="iv">가만히 있으면 집중 확인하기</label>
+   <select id="iv"><option value="5">5분마다</option><option value="10" selected>10분마다</option><option value="20">20분마다</option><option value="0">확인 안 함</option></select>
+  </div>
+  <div class="pan">
+   <h2>친구 초대</h2>
+   <div class="inv"><input id="invite" readonly aria-label="초대 링크"><button class="pri" id="copy">복사</button></div>
+   <p class="note">이 링크를 받은 사람만 이 방에 들어올 수 있어요. 대화 내용은 링크 속 비밀 키로 암호화돼요.</p>
+   <div class="row"><button id="newRoom">새 방 만들기</button></div>
+  </div>
+ </aside>
+</main>
+
+<div class="ov" id="land" hidden>
+ <div class="pan">
+  <span id="landLogo"></span>
+  <h2>우리만의 스터디카페 만들기</h2>
+  <p class="note">버튼을 누르면 비밀 방이 생기고 초대 링크가 만들어져요. 링크를 받은 친구만 들어올 수 있어요.</p>
+  <div class="row"><button class="pri" id="create">방 만들기</button></div>
+ </div>
+</div>
+<div class="ov" id="chk" hidden role="dialog" aria-modal="true" aria-labelledby="chkT">
+ <div class="pan">
+  <h2 id="chkT">아직 집중하고 있나요?</h2>
+  <b id="chkN">60</b>
+  <p class="note" id="chkP">1분 안에 누르지 않으면 친구들에게 '졸음'으로 보여요.</p>
+  <div class="row"><button class="pri" id="chkB">집중 중이에요!</button></div>
+ </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const BROKER='wss://broker.emqx.io:8084/mqtt';
+const O='#2a2440';
+const COLS={mint:'#5EE6C0',pink:'#ff8fc8',yellow:'#ffd45e',blue:'#5aa9ff',purple:'#b18cff',orange:'#ff9f5a'};
+const HATS={sprout:'새싹',beret:'베레모',ribbon:'리본',phones:'헤드폰'};
+const STS=['study','break','away','out','sleep'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const hm=s=>{s=Math.floor(s/60);return Math.floor(s/60)+'시간 '+(s%60)+'분'};
+const dark=h=>'#'+h.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*.72).toString(16).padStart(2,'0')).join('');
+
+// ---------- pixel art ----------
+function px(map,col,ox=0,oy=0){let r='';map.forEach((row,y)=>{let x=0;while(x<row.length){const k=row[x];let w=1;while(row[x+w]===k)w++;if(k!=='.'&&col[k])r+=`<rect x="${x+ox}" y="${y+oy}" width="${w}" height="1" fill="${col[k]}"/>`;x+=w}});return r}
+const rc=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const icon=(map,col)=>`<svg viewBox="0 0 ${map[0].length} ${map.length}" aria-hidden="true">${px(map,col)}</svg>`;
+const BASE=['......gg.gg.....','.......gGg......','........G.......','.....oooooo.....','...oowwwwwwoo...','..owwwwwwwwwwo..','.owwwwwwwwwwwwo.','.owwwwwwwwwwwwo.','.owwwwwwwwwwwwo.','.owpwwwmmwwwpwo.','.owwwwwwwwwwwso.','.oswwwwwwwwwsso.','..occcccccccco..','...osssssssso...','....oooooooo....'];
+const HATMAP={beret:['.......r........','......rrrr......','....rrrrrrrr....','...rrrrrrrrrr...','....RRRRRRRR....'],ribbon:['................','.....rr..rr.....','.....rrRRrr.....','.....rr..rr.....'],phones:['................','................','.....kkkkkk.....','....k......k....','...k........k...','..k..........k..','.k............k.','rr............rr','rr............rr','rr............rr']};
+function mochiMap(st,hat){
+ const m=BASE.map(r=>r.split(''));const set=(x,y,c)=>{if(m[y])m[y][x]=c};let E;
+ if(st==='sleep')E=[[3,8],[4,8],[5,8],[10,8],[11,8],[12,8]];
+ else if(st==='break')E=[[4,7],[3,8],[5,8],[11,7],[10,8],[12,8]];
+ else if(st==='away')E=[[5,7],[5,8],[12,7],[12,8]];
+ else if(st==='study')E=[[4,8],[4,9],[11,8],[11,9]];
+ else E=[[4,7],[4,8],[11,7],[11,8]];
+ E.forEach(([x,y])=>set(x,y,'e'));
+ if(hat!=='sprout'&&HATMAP[hat]){for(let y=0;y<3;y++)for(let x=0;x<16;x++)set(x,y,'.');HATMAP[hat].forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')set(x,y,c)}))}
+ return m.map(r=>r.join(''));
+}
+const mochiCols=c=>({o:O,w:'#fbf7f0',s:'#e3dcef',g:'#7ee08a',G:'#3fa65a',e:O,p:'#ffb3c7',m:'#c2566e',c,r:c,R:dark(c),k:O});
+const mini=(hat,c,st='idle')=>`<svg viewBox="0 0 16 15" aria-hidden="true">${px(mochiMap(st,hat),mochiCols(c))}</svg>`;
+const BOOK=['RRRR..RRRR','RffffRfffR','RRRRRRRRRR'],HAND=['owwo','oooo'],LAMP=['.oooo.','orrrro','oRRRRo','oooooo','...o..','...o..','...o..','...o..','.oooo.'];
+const MUG=['oooo..','owwooo','owwo.o','owwooo','oooo..'],PHONE=['oooo','obbo','obbo','obbo','oooo'],Z=['zzzz','..z.','.z..','zzzz'];
+function seatSVG(hat,c,st){
+ const C=mochiCols(c);const K={o:O,w:'#fbf7f0',r:c,R:dark(c),b:'#7fd3ff',z:'#7a6bb0',y:'#ffd45e',f:'#fffbe8'};
+ const desk=rc(1,17,30,7,O)+rc(2,18,28,2,'#e3b27a')+rc(2,20,28,1,'#8a5432')+rc(2,21,28,2,'#b8784a');
+ let s=`<svg class="ch" viewBox="0 0 32 24" aria-hidden="true">`+rc(0,7,2,12,O)+rc(0,8,1,10,'#e8c99a')+rc(30,7,2,12,O)+rc(31,8,1,10,'#e8c99a');
+ if(st==='study')s+=rc(24,16,6,1,'#ffe9a8');
+ s+=`<g class="mc">${px(mochiMap(st,hat),C,8,3)}</g>`+desk+px(LAMP,K,24,8);
+ const hands=px(HAND,K,7,16)+px(HAND,K,21,16),book=px(BOOK,K,11,15);
+ if(st==='study')s+=rc(25,12,4,1,'#fff3b0')+book+hands+`<g class="pen">${rc(22,13,1,1,'#ffd45e')+rc(21,14,1,1,'#ffd45e')+rc(20,15,1,1,O)}</g>`;
+ else if(st==='sleep')s+=book+hands+`<g class="zz">${px(Z,K,25,0)}</g>`;
+ else if(st==='break')s+=px(MUG,K,19,12)+px(HAND,K,7,16)+`<g class="steam">${rc(20,10,1,1,'#fff')+rc(21,9,1,1,'#fff')+rc(22,10,1,1,'#fff')}</g>`;
+ else if(st==='away')s+=px(PHONE,K,20,10)+px(HAND,K,19,14)+px(HAND,K,7,16)+`<g class="alert">${rc(25,0,5,7,O)+rc(26,1,3,5,'#ff5d73')+rc(27,2,1,2,'#fff')+rc(27,5,1,1,'#fff')}</g>`;
+ else s+=hands;
+ return s+'</svg>';
+}
+const emptySVG=()=>`<svg viewBox="0 0 32 24" aria-hidden="true">${rc(0,7,2,12,O)+rc(0,8,1,10,'#e8c99a')+rc(30,7,2,12,O)+rc(31,8,1,10,'#e8c99a')+rc(11,9,10,8,O)+rc(12,10,8,6,'#d9b98a')+rc(1,17,30,7,O)+rc(2,18,28,2,'#e3b27a')+rc(2,20,28,1,'#8a5432')+rc(2,21,28,2,'#b8784a')}</svg>`;
+const IC={o:O,b:'#5aa9ff',r:'#ff5d73',y:'#ffd45e',w:'#fbf7f0',p:'#ffb3c7',g:'#7ee08a',G:'#3fa65a'};
+const TOMATO=['...gg...','..gGGg..','.rrrrrr.','rrrwrrrr','rrwrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..'];
+(function(){const K={o:O,s:'#1d2552',t:'#fff',m:'#ffd45e',g:'#7ee08a',G:'#3fa65a',p:'#c97b4a',a:'#e8574a',b:'#5aa9ff',c:'#ffd45e',d:'#b18cff',w:'#c98b52',f:'#fbf7f0'};
+ const WIN=[];for(let y=0;y<7;y++){let r='';for(let x=0;x<20;x++)r+=(y===0||y===6||x===0||x===19||x===10)?'o':'s';WIN.push(r.split(''))}
+ [[6,1],[3,3],[17,4],[8,5]].forEach(([x,y])=>WIN[y][x]='t');[[14,2],[15,2],[14,3],[15,3]].forEach(([x,y])=>WIN[y][x]='m');
+ WIN.forEach((r,i)=>WIN[i]=r.join(''));
+ const PL=['..g..g..','.gGg.gg.','.gGggGg.','..gGGg..','...GG...','.oooooo.','.oppppo.','..oooo..'];
+ const SH=['oooooooooooo','oabocodoaboo','oabocodoaboo','oooooooooooo','owwwwwwwwwwo','obbaoccodaao','obbaoccodaao','oooooooooooo'];
+ const CL=['.oooo.','offffo','offoof','offfof','offffo','.oooo.'];
+ $('wall').innerHTML=`<svg viewBox="0 0 120 16" aria-hidden="true">${rc(0,13,120,3,'#e7c9a6')+px(WIN,K,8,3)+px(PL,K,32,6)+px(CL,K,46,3)+px(WIN,K,58,3)+px(PL,K,82,6)+px(SH,K,96,5)+px(PL,K,110,6)}</svg>`;
+ $('logo').innerHTML=mini('sprout','#5EE6C0');$('landLogo').innerHTML=mini('sprout','#5EE6C0','break');$('tomato').innerHTML=icon(TOMATO,IC);
+})();
+
+// ---------- my state ----------
+let S={n:'',hat:'sprout',c:'mint',sub:'',td:0,dc:0,iv:10,day:dayKey(),done:0,set:'25-5',vols:{},mv:70};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sscafe2')||'{}'))}catch(e){}
+if(!HATS[S.hat])S.hat='sprout';if(!COLS[S.c])S.c='mint';
+const newDay=()=>{if(S.day!==dayKey()){S.day=dayKey();S.td=0;S.dc=0;S.done=0}};newDay();
+S.ss=0;S.sleep=false;
+const save=()=>{try{const {ss,sleep,...k}=S;localStorage.setItem('sscafe2',JSON.stringify(k))}catch(e){}};
+const mins=()=>S.set.split('-').map(Number);
+const P={phase:'focus',running:false,endAt:0,left:mins()[0]*60};
+const pLeft=()=>P.running?Math.max(0,(P.endAt-Date.now())/1000):P.left;
+const base=()=>P.phase==='focus'&&P.running?'study':'break';
+const eff=()=>document.hidden?(base()==='study'?'away':'out'):S.sleep?'sleep':base();
+
+$('nm').value=S.n;$('sb').value=S.sub;$('iv').value=String(S.iv);$('pSet').value=S.set;$('mvol').value=S.mv;
+function drawPick(){
+ $('pick').innerHTML=Object.keys(HATS).map(k=>`<button class="${k===S.hat?'sel':''}" data-h="${k}" aria-label="${HATS[k]}" aria-pressed="${k===S.hat}">${mini(k,COLS[S.c])}</button>`).join('');
+ $('cols').innerHTML=Object.keys(COLS).map(k=>`<button class="${k===S.c?'sel':''}" data-c="${k}" aria-label="${k}" aria-pressed="${k===S.c}" style="background:${COLS[k]};border-color:${COLS[k]}"></button>`).join('')}
+drawPick();
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.hat=b.dataset.h;drawPick();changed()});
+$('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.c=b.dataset.c;drawPick();changed()});
+$('nm').addEventListener('input',()=>{S.n=$('nm').value.trim().slice(0,12);changed()});
+$('sb').addEventListener('input',()=>{S.sub=$('sb').value.trim().slice(0,20);changed()});
+$('iv').addEventListener('change',()=>{S.iv=+$('iv').value;save()});
+function changed(){save();pub();render()}
+
+// ---------- pomodoro ----------
+function drawPomo(){
+ const l=pLeft();$('pTime').textContent=mmss(l);
+ $('phase').textContent=P.phase==='focus'?(P.running?'집중 중':'집중 준비'):(P.running?'휴식 중':'휴식 준비');
+ $('pomo').classList.toggle('brk',P.phase==='break');
+ $('pStart').textContent=P.running?'일시정지':(l<(P.phase==='focus'?mins()[0]:mins()[1])*60?'계속':'시작');
+ $('pDone').textContent=S.done;$('myToday').textContent=fmt(S.td);$('myDc').textContent=S.dc;
+ document.title=P.running?`${mmss(l)} ${P.phase==='focus'?'집중':'휴식'} · 새싹 스터디카페`:'새싹 스터디카페';
+}
+$('pStart').onclick=()=>{audio();
+ if(P.running){P.left=pLeft();P.running=false;S.ss=0}
+ else{if(P.phase==='focus'&&!S.n){toast('닉네임을 먼저 적어주세요');$('nm').focus();return}P.endAt=Date.now()+P.left*1000;P.running=true;S.sleep=false;lastIn=Date.now()}
+ drawPomo();pub();render()};
+$('pSkip').onclick=()=>{nextPhase(false)};
+$('pReset').onclick=()=>{P.phase='focus';P.running=false;P.left=mins()[0]*60;S.ss=0;drawPomo();pub();render()};
+$('pSet').onchange=()=>{S.set=$('pSet').value;save();if(!P.running){P.left=(P.phase==='focus'?mins()[0]:mins()[1])*60;drawPomo()}};
+function nextPhase(auto){
+ if(P.phase==='focus'){if(auto){S.done++;save();chime(2);toast('뽀모 하나 완료! 휴식 시작')}P.phase='break';P.left=mins()[1]*60;P.endAt=Date.now()+P.left*1000;P.running=auto}
+ else{if(auto){chime(3);toast('휴식 끝! 시작을 누르면 다시 집중해요')}P.phase='focus';P.left=mins()[0]*60;P.running=false}
+ S.ss=0;drawPomo();pub();render()}
+
+// ---------- ASMR (만들어낸 소리, 외부 파일 없음) ----------
+let AC=null,MG=null;const SND={};
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.mv/100;MG.connect(AC.destination)}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+const noiseBuf=kind=>{const n=AC.sampleRate*4,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0,p=[0,0,0];for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}else if(kind==='pink'){p[0]=.99765*p[0]+w*.099;p[1]=.963*p[1]+w*.2965;p[2]=.57*p[2]+w*1.0526;d[i]=(p[0]+p[1]+p[2]+w*.1848)*.11}else d[i]=w}return b};
+const BUF={};const nb=k=>BUF[k]||(BUF[k]=noiseBuf(k));
+function loop(kind,out,filters,g=1){const s=AC.createBufferSource();s.buffer=nb(kind);s.loop=true;let n=s;for(const [t,f,q] of filters){const bq=AC.createBiquadFilter();bq.type=t;bq.frequency.value=f;if(q)bq.Q.value=q;n.connect(bq);n=bq}const gn=AC.createGain();gn.gain.value=g;n.connect(gn);gn.connect(out);s.start();return{s,gn}}
+function burst(out,t,dur,type,freq,q,gain,kind='white'){const s=AC.createBufferSource();s.buffer=nb(kind);const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+Math.min(.004,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*3);s.stop(t+dur+.05)}
+function ping(out,t,freq,gain,dur){const o=AC.createOscillator();o.frequency.value=freq;const g=AC.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}
+const SOUNDS={
+ rain:{k:'빗소리',ic:['...b....','..bb....','.bbbb...','.bbbb...','..bb..b.','.....bbb','.....bbb','......b.'],
+  start(o){loop('pink',o,[['highpass',500],['lowpass',7000]],.9);return t=>{for(let i=0;i<6;i++)burst(o,t+Math.random()*.2,.02+Math.random()*.03,'bandpass',2500+Math.random()*3000,2,.15+Math.random()*.2)}}},
+ fire:{k:'모닥불',ic:['...r....','..rr..r.','..rrr.rr','.rryrrr.','.ryyyrr.','.ryyyyr.','..ryyr..','oooooooo'],
+  start(o){loop('brown',o,[['lowpass',700]],1.2);return t=>{const n=Math.random()<.5?1:Math.floor(Math.random()*4);for(let i=0;i<n;i++)burst(o,t+Math.random()*.2,.004+Math.random()*.012,'highpass',1500+Math.random()*2500,1,.4+Math.random()*.6)}}},
+ waves:{k:'파도',ic:['........','..bbb...','.b...b..','b..bb.b.','..b..b.b','bbbbbbbb','bwbbbwbb','bbbbbbbb'],
+  start(o){const l=loop('pink',o,[['lowpass',1100]],.0);const lfo=AC.createOscillator();lfo.frequency.value=.11;const lg=AC.createGain();lg.gain.value=.55;lfo.connect(lg);lg.connect(l.gn.gain);l.gn.gain.value=.6;lfo.start();return null}},
+ cafe:{k:'카페 소음',ic:['..w.w...','...w.w..','oooooo..','owwwwooo','owwwwo.o','owwwwooo','.owwo...','oooooooo'],
+  start(o){loop('brown',o,[['bandpass',450,.7]],1.4);loop('pink',o,[['bandpass',1200,1.2]],.25);return t=>{if(Math.random()<.04){const f=2600+Math.random()*1400;ping(o,t,f,.06,.6);ping(o,t+.09,f*1.5,.03,.4)}}}},
+ pencil:{k:'연필 사각',ic:['......oo','.....oyo','....oyyo','...oyyo.','..oyyo..','.oyyo...','opoo....','oo......'],
+  start(o){let next=0;return t=>{if(t<next)return;const strokes=1+Math.floor(Math.random()*4);let x=t;for(let i=0;i<strokes;i++){const d=.08+Math.random()*.18;burst(o,x,d,'bandpass',3500+Math.random()*2000,1.2,.35);x+=d+.03+Math.random()*.08}next=x+.2+Math.random()*1.2}}},
+ keys:{k:'키보드',ic:['........','oooooooo','owowowoo','oooooooo','owowowow','oooooooo','owwwwwwo','oooooooo'],
+  start(o){let next=0;return t=>{if(t<next)return;const n=3+Math.floor(Math.random()*10);let x=t;for(let i=0;i<n;i++){burst(o,x,.025,'bandpass',1800+Math.random()*900,3,.5);burst(o,x+.004,.03,'lowpass',300,1,.25);x+=.07+Math.random()*.12}next=x+.4+Math.random()*2}}}
+};
+function setSound(k,on){const a=audio();if(!a)return toast('이 브라우저에서는 소리를 낼 수 없어요');const d=SND[k]||(SND[k]={});
+ if(on){d.g=AC.createGain();d.g.gain.value=(S.vols[k]??60)/100;d.g.connect(MG);d.tick=SOUNDS[k].start(d.g);if(d.tick)d.iv=setInterval(()=>d.tick(AC.currentTime+.05),200);d.on=true}
+ else if(d.on){clearInterval(d.iv);d.g.gain.setTargetAtTime(0,AC.currentTime,.1);const g=d.g;setTimeout(()=>g.disconnect(),600);d.on=false}
+ drawSnd()}
+function drawSnd(){$('snd').innerHTML=Object.keys(SOUNDS).map(k=>`<div><button class="${SND[k]?.on?'sel':''}" data-s="${k}" aria-pressed="${!!SND[k]?.on}">${icon(SOUNDS[k].ic,IC)}${SOUNDS[k].k}</button><input type="range" min="0" max="100" value="${S.vols[k]??60}" data-v="${k}" aria-label="${SOUNDS[k].k} 볼륨"></div>`).join('')}
+drawSnd();
+$('snd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSound(b.dataset.s,!SND[b.dataset.s]?.on)});
+$('snd').addEventListener('input',e=>{const k=e.target.dataset.v;if(!k)return;S.vols[k]=+e.target.value;save();if(SND[k]?.on)SND[k].g.gain.setTargetAtTime(S.vols[k]/100,AC.currentTime,.05)});
+$('mvol').addEventListener('input',()=>{S.mv=+$('mvol').value;save();if(MG)MG.gain.setTargetAtTime(S.mv/100,AC.currentTime,.05)});
+function chime(n){if(!audio())return;const t=AC.currentTime;for(let i=0;i<n;i++){ping(MG,t+i*.35,880,.25,1.2);ping(MG,t+i*.35,1320,.12,1)}}
+
+// ---------- room: 비밀 키 + 암호화 ----------
+const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const roomKey=()=>{const m=location.hash.match(/k=([A-Za-z0-9_-]{16,64})/);return m?m[1]:null};
+const myId='u'+b64u(crypto.getRandomValues(new Uint8Array(6))).replace(/[-_]/g,'x');
+let client=null,aes=null,topic='',online=false;
+const peers={};
+async function joinRoom(key){
+ const raw=unb64u(key);
+ const h=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+ topic='sscafe/v2/'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const kb=new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...new TextEncoder().encode('enc:'),...raw])));
+ aes=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt','decrypt']);
+ $('invite').value=location.origin+location.pathname+'#k='+key;
+ if(!window.mqtt){setConn('err');return}
+ client=mqtt.connect(BROKER,{clientId:'ssc_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:120,reconnectPeriod:3000,connectTimeout:15000,will:{topic:topic+'/u/'+myId,payload:'',qos:0,retain:false}});
+ client.on('connect',()=>{online=true;client.subscribe(topic+'/#');pub();setConn()});
+ client.on('close',()=>{online=false;setConn()});client.on('offline',()=>{online=false;setConn()});
+ client.on('message',onMsg);
+}
+async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(JSON.stringify(o))));const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return u}
+async function dec(b){const u=new Uint8Array(b);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},aes,u.slice(12))))}
+function mine(){return{n:S.n||'나',h:S.hat,c:S.c,sub:S.sub,st:eff(),td:Math.floor(S.td),dc:S.dc,ss:Math.floor(S.ss),ph:P.phase,pl:Math.floor(pLeft()),run:P.running,pd:S.done}}
+let pubBusy=false;
+async function pub(){if(!client||!online||!aes||pubBusy)return;pubBusy=true;try{client.publish(topic+'/u/'+myId,await enc(mine()))}catch(e){}pubBusy=false}
+function clean(p){p=p||{};return{n:String(p.n||'').slice(0,12),h:HATS[p.h]?p.h:'sprout',c:COLS[p.c]?p.c:'mint',sub:String(p.sub||'').slice(0,20),st:STS.includes(p.st)?p.st:'break',td:+p.td||0,dc:+p.dc||0,ss:+p.ss||0,ph:p.ph==='break'?'break':'focus',pl:+p.pl||0,run:!!p.run,pd:+p.pd||0}}
+async function onMsg(t,payload){
+ const rest=t.slice(topic.length+1).split('/');const [kind,id]=rest;
+ if(kind==='u'){if(id===myId)return;
+  if(!payload||!payload.length){if(peers[id]){log(`${peers[id].pr.n}님이 나갔어요`);delete peers[id];render();setConn()}return}
+  let pr;try{pr=clean(await dec(payload))}catch(e){return}
+  const old=peers[id];const now=Date.now();
+  if(!old)log(`${pr.n}님이 들어왔어요`);
+  else if(old.pr.st!==pr.st){
+   if(pr.st==='away')log(`${pr.n}님 딴짓 감지! 다른 화면으로 갔어요`,1);
+   else if(pr.st==='sleep')log(`${pr.n}님 집중 확인에 응답이 없어요`,1);
+   else if(pr.st==='study')log(`${pr.n}님 ${old.pr.st==='away'||old.pr.st==='sleep'?'다시 ':''}집중 시작`);
+   else if(pr.st==='break'&&pr.ph==='break'&&pr.run)log(`${pr.n}님 뽀모 완료, 휴식 중`)}
+  peers[id]={pr,at:now,since:!old||old.pr.st!==pr.st?now:old.since};
+  if(!old){setConn();pub()}
+ }else if(kind==='p'&&id===myId){
+  let d;try{d=await dec(payload)}catch(e){return}
+  toast(`${String(d.from||'친구').slice(0,12)}님이 콕 찔렀어요! 집중!`);chime(1);
+  const me=$('seats').querySelector('[data-k="me"]');if(me){me.classList.remove('shake');void me.offsetWidth;me.classList.add('shake')}
+ }
+}
+async function poke(id){if(!online)return toast('연결된 뒤에 찌를 수 있어요');try{client.publish(topic+'/p/'+id,await enc({from:S.n||'친구'}))}catch(e){}}
+addEventListener('pagehide',()=>{try{client&&client.publish(topic+'/u/'+myId,'')}catch(e){}});
+function setConn(err){const n=list().length-1;const c=$('conn');c.classList.toggle('on',online);c.classList.toggle('bad',err==='err');
+ $('connT').textContent=err==='err'?'연결 모듈을 못 불러왔어요':online?(n?`친구 ${n}명과 공부 중`:'접속 완료 · 친구를 기다려요'):'연결 중…'}
+
+// ---------- seats ----------
+function list(){const now=Date.now();const out=[{key:'me',me:true,pr:mine(),at:now,since:now}];
+ for(const id in peers){if(now-peers[id].at>150000){delete peers[id];continue}out.push({key:id,me:false,...peers[id]})}return out}
+const el=x=>x.me?0:(Date.now()-x.at)/1000;
+const liveSec=x=>x.me?S.ss:x.pr.ss+(x.pr.st==='study'?el(x):0);
+const liveTd=x=>x.me?S.td:x.pr.td+(x.pr.st==='study'?el(x):0);
+const liveP=x=>x.me?pLeft():Math.max(0,x.pr.pl-(x.pr.run?el(x):0));
+function timeText(x){const st=x.pr.st,ago=Math.floor((Date.now()-x.since)/60000);
+ if(st==='study')return '집중 '+fmt(liveSec(x))+' · 남은 '+mmss(liveP(x));
+ if(st==='away')return x.me?'딴짓 중!':'딴짓 '+ago+'분째';
+ if(st==='sleep')return x.me?'졸음 상태':'졸음 '+ago+'분째';
+ if(st==='out')return '자리 비움';
+ return x.pr.ph==='break'&&x.pr.run?'휴식 '+mmss(liveP(x))+' 남음':'대기 중'}
+const bub=x=>({away:'딴짓 감지!',sleep:'Zz 응답 없음',out:'잠깐 비움',study:'',break:x.pr.ph==='break'&&x.pr.run?'커피 타임':'준비 중'})[x.pr.st];
+const sigs={};
+function render(){
+ const L=list(),box=$('seats');const keep=new Set();
+ L.sort((a,b)=>a.me?-1:b.me?1:a.pr.n.localeCompare(b.pr.n));
+ for(const x of L){keep.add(x.key);const sig=[x.pr.n,x.pr.h,x.pr.c,x.pr.st,x.pr.sub,bub(x)].join('|');
+  let e=box.querySelector(`[data-k="${CSS.escape(x.key)}"]`);
+  if(!e){e=document.createElement('div');e.dataset.k=x.key;box.appendChild(e)}
+  if(sigs[x.key]!==sig){sigs[x.key]=sig;e.className=`seat st-${x.pr.st}${x.me?' me':''}`;
+   e.innerHTML=`<div class="bubble">${bub(x)}</div>${seatSVG(x.pr.h,COLS[x.pr.c],x.pr.st)}<div class="plate"><b>${esc(x.pr.n)}${x.me?' (나)':''}</b><span>${esc(x.pr.sub||'과목 미정')}</span></div><div class="tm"></div>${x.me?'':`<button class="poke" data-p="${esc(x.key)}">콕 찌르기</button>`}`}
+  e.querySelector('.tm').textContent=timeText(x)}
+ for(const e of [...box.querySelectorAll('[data-k]')])if(!keep.has(e.dataset.k)){delete sigs[e.dataset.k];e.remove()}
+ box.querySelectorAll('.empty').forEach(e=>e.remove());
+ for(let i=L.length;i<6;i++){const e=document.createElement('div');e.className='seat empty';e.innerHTML=`${emptySVG()}<div class="plate"><b>빈 자리</b><span>친구를 기다려요</span></div>`;box.appendChild(e)}
+ const R=[...L].sort((a,b)=>liveTd(b)-liveTd(a));
+ $('rank').innerHTML=R.map((x,i)=>`<li><span class="n">${i+1}</span><span class="nm">${esc(x.pr.n)}${x.me?' (나)':''}<small>뽀모 ${x.pr.pd}개 · ${esc(x.pr.sub||'과목 미정')}</small></span><span class="v">${hm(liveTd(x))}<small>딴짓 ${x.pr.dc}회</small></span></li>`).join('');
+}
+$('seats').addEventListener('click',e=>{const b=e.target.closest('.poke');if(!b)return;poke(b.dataset.p);b.textContent='찔렀어요!';b.disabled=true;setTimeout(()=>{b.textContent='콕 찌르기';b.disabled=false},4000)});
+
+let logged=0;
+function log(t,bad){const ul=$('log');if(!logged)ul.innerHTML='';logged++;const li=document.createElement('li');if(bad)li.className='bad';const d=new Date();
+ const tm=document.createElement('time');tm.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');li.append(tm,document.createTextNode(t));ul.prepend(li);while(ul.children.length>40)ul.lastChild.remove()}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3800)}
+
+// ---------- focus watch ----------
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){hiddenAt=Date.now();if(base()==='study'){S.dc++;S.ss=0;save()}}
+ else if(hiddenAt&&base()==='study'){toast(`딴짓 ${Math.max(1,Math.round((Date.now()-hiddenAt)/60000))}분 들켰어요! 친구들도 봤어요`);lastIn=Date.now()}
+ pub();render()});
+let lastIn=Date.now(),chkUntil=0;
+['pointermove','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{lastIn=Date.now()},{passive:true}));
+function openChk(){chkUntil=Date.now()+60000;$('chkT').textContent='아직 집중하고 있나요?';$('chkP').textContent="1분 안에 누르지 않으면 친구들에게 '졸음'으로 보여요.";$('chkB').textContent='집중 중이에요!';$('chk').hidden=false;$('chkB').focus();chime(1)}
+$('chkB').onclick=()=>{$('chk').hidden=true;chkUntil=0;lastIn=Date.now();if(S.sleep){S.sleep=false;S.ss=0;toast('다시 집중 모드!')}pub();render()};
+let tick=0;
+setInterval(()=>{tick++;const now=Date.now();newDay();
+ if(P.running&&now>=P.endAt)nextPhase(true);
+ if(eff()==='study'&&!chkUntil){S.td++;S.ss++}
+ if(base()==='study'&&!document.hidden&&!S.sleep){
+  if(!chkUntil&&S.iv&&now-lastIn>S.iv*60000)openChk();
+  if(chkUntil){$('chkN').textContent=Math.max(0,Math.ceil((chkUntil-now)/1000));
+   if(now>chkUntil){S.sleep=true;S.dc++;S.ss=0;chkUntil=0;$('chkT').textContent='졸음 상태로 표시됐어요';$('chkP').textContent='친구들 화면에 빨간 알림이 떠 있어요.';$('chkN').textContent='Zz';$('chkB').textContent='다시 집중하기';save();pub()}}}
+ if(tick%5===0){save();pub()}
+ drawPomo();render()},1000);
+
+// ---------- invite ----------
+async function copyLink(){const v=$('invite').value;try{await navigator.clipboard.writeText(v);toast('초대 링크를 복사했어요! 친구에게 보내주세요')}catch(e){$('invite').select();toast('링크를 길게 눌러 복사해 주세요')}}
+$('copy').onclick=copyLink;$('copyTop').onclick=copyLink;
+const makeKey=()=>b64u(crypto.getRandomValues(new Uint8Array(16)));
+$('create').onclick=()=>{location.hash='k='+makeKey();location.reload()};
+$('newRoom').onclick=()=>{$('land').hidden=false};
+addEventListener('hashchange',()=>location.reload());
+
+drawPomo();render();
+const key=roomKey();
+if(!key){$('land').hidden=false;setConn()}else joinRoom(key).catch(()=>setConn('err'));
+}
+</script>
+</body>
+</html>
