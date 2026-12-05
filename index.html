@@ -527,7 +527,10 @@ const DESKS={
  cube:{k:'큐브 맞추기',free:1,nc:1,lbl:'큐브',hands:'',
   front:K=>px(['ooooo','oabco','obcao','ocabo','ooooo'],{o:O,a:'#e35d6a',b:'#f2d06b',c:'#5aa9ff'},13,13)+px(HAND,K,10,14)+px(HAND,K,18,14)},
  edit:{k:'영상 편집',free:1,hands:'',
-  front:K=>rc(1,4,10,9,O)+rc(2,5,8,4,'#7cc8ff')+rc(3,6,3,2,'#f2d06b')+rc(2,10,8,1,'#5aa9ff')+rc(2,11,5,1,'#e35d6a')+rc(4,12,6,1,'#5cc96b')+rc(5,13,2,3,O)+rc(3,16,6,1,O)+px(HAND,K,9,15)+rc(24,15,3,2,'#f4f1ea')+rc(24,15,3,1,O)+px(HAND,K,22,14)}
+  front:K=>rc(1,4,10,9,O)+rc(2,5,8,4,'#7cc8ff')+rc(3,6,3,2,'#f2d06b')+rc(2,10,8,1,'#5aa9ff')+rc(2,11,5,1,'#e35d6a')+rc(4,12,6,1,'#5cc96b')+rc(5,13,2,3,O)+rc(3,16,6,1,O)+px(HAND,K,9,15)+rc(24,15,3,2,'#f4f1ea')+rc(24,15,3,1,O)+px(HAND,K,22,14)},
+ wc:{k:'화장실',free:1,nc:1,lbl:'화장실 다녀오는',gone:1,hands:'',
+  back:()=>rc(9,1,14,16,O)+rc(10,2,12,15,'#cfe3ee')+rc(11,3,10,13,'#b9d4e2')+rc(19,9,1,2,O)+rc(12,4,8,5,'#fffdf8')+rc(13,5,1,1,'#5aa9ff')+rc(12,6,3,1,'#5aa9ff')+rc(13,7,1,1,'#5aa9ff')+rc(16,5,1,3,O)+rc(18,5,1,1,'#e35d6a')+rc(17,6,3,1,'#e35d6a')+rc(18,7,1,1,'#e35d6a'),
+  front:()=>px(['.oooo.','owwwwo','owkkwo','owwwwo','owwwwo','.oooo.'],{o:O,w:'#fff',k:'#c9ced9'},24,11)+rc(3,13,5,4,O)+rc(4,14,3,2,'#fff6c8')+rc(5,14,1,1,O)}
 };
 const STK=n=>{let r='';const C=['#ff8fbf','#f2d06b','#a8dcc4','#b18cff','#7cc8ff','#ff9f5a'];for(let i=0;i<Math.min(n||0,6);i++)r+=px(['.a.','aba','.a.'],{a:C[i],b:'#fffbe8'},4+i*4,19);return r};
 const RISE=(x,y,c,d=0)=>`<g class="rise" style="animation-delay:${d}s">${px(NOTE,{o:c},x,y)}</g>`;
@@ -569,6 +572,7 @@ function seatSVG(an,c,st,o={},delay=0){
  const map=charMap(an,st,o);let lid='';
  const dy=(AN[an]||{}).ey||0;const ex=EXS[o.ex]?o.ex:'basic';
  if(st!=='sleep'&&!(st!=='away'&&NOBLINK.includes(ex))&&o.gl!=='sun')for(const [x,y] of eyesOf(st,ex)){if(ex==='wink'&&x>8&&st!=='away')continue;const ch=(map[y+dy-1]||'')[x];const col=C[ch]&&!'exHT'.includes(ch)?C[ch]:C.w;lid+=rc(x+8,y+dy+3,1,1,col)}
+ if(D.gone){s+=DESK+STK(o.stk)+(D.front?D.front(K,st):'');return s+'</svg>'}
  s+=`<g class="mc" style="animation-delay:-${(delay%1.1).toFixed(2)}s">${px(map,C,8,3)}${lid?`<g class="blk" style="animation-delay:${delay}s">${lid}</g>`:''}</g>`+DESK+STK(o.stk)+(D.lamp?px(LAMP,K,24,8):'')+(D.front?D.front(K,st):'');
  const PENC=rc(24,10,1,1,O)+rc(24,11,1,1,'#ff8fbf')+rc(24,12,1,1,'#ffd45e')+rc(23,13,1,2,'#ffd45e')+rc(22,15,1,1,O);
  const tp=(h,d)=>st==='study'?`<g class="tap" style="animation-delay:${d}s">${h}</g>`:h,wr=h=>st==='study'?`<g class="write">${h}</g>`:h;
