@@ -126,7 +126,11 @@ label.tg input{width:22px;height:22px;min-height:0;accent-color:var(--mint);flex
 .mc{animation:bob 1.1s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-.5px)}}
 .st-study .mc{animation-duration:.8s}
-.st-study .pen{animation:hop .4s steps(1) infinite}
+.tap{animation:tap .36s steps(1) infinite}@keyframes tap{50%{transform:translateY(-1px)}}
+.write{animation:write .6s steps(1) infinite}@keyframes write{0%{transform:none}33%{transform:translate(-.6px,.4px)}66%{transform:translate(.4px,0)}}
+.rise{animation:rise 2s linear infinite;opacity:0}@keyframes rise{0%{transform:translateY(2px);opacity:0}20%{opacity:1}100%{transform:translateY(-4px);opacity:0}}
+.flick{animation:fl .6s steps(2) infinite}
+.eat{animation:eat 1.6s steps(1) infinite}@keyframes eat{0%,55%{transform:none}65%,90%{transform:translateY(-3px)}}
 .st-break .steam,.zz,.alert{animation:fl 1.2s steps(2) infinite}
 .st-sleep .mc{animation:bob 2s ease-in-out infinite alternate}
 .st-away .mc{animation-duration:.45s}
@@ -400,7 +404,7 @@ const DESKS={
   back:()=>{let r=rc(2,2,28,15,'#4d5566');for(let y=2;y<17;y+=3)for(let x=2;x<30;x+=3)r+=rc(x,y,2,1,'#636c80')+rc(x,y+1,1,1,'#596174');return r},
   front:K=>rc(29,1,1,16,O)+rc(25,2,5,1,O)+px(['.oo.','oGGo','ogGo','oGgo','ogGo','.oo.'],{o:O,g:'#d5dae3',G:'#8a93a6'},24,3)+rc(25,9,2,1,O)+rc(22,4,1,5,'#3a3446')+rc(21,5,1,3,'#8a93a6')+rc(1,9,5,8,O)+rc(2,10,3,6,'#3a3446')+rc(3,11,1,1,'#9aa7c4')+rc(2,13,3,3,'#5b6070')+rc(3,14,1,1,'#9aa7c4')+rc(11,15,10,2,O)+rc(12,15,8,1,'#5b6070')+`<g class="twk">${rc(13,15,1,1,'#5cc96b')}</g>`+rc(15,15,1,1,'#e35d6a')+rc(17,15,2,1,'#c9ced9')},
  meal:{k:'밥 먹는 중',free:1,cup:1,hands:'',
-  front:K=>`<g class="steam">${rc(18,10,1,1,'#fff')+rc(20,9,1,1,'#fff')+rc(19,11,1,1,'#fff')}</g>`+px(['.wwww.','wwwwww','oooooo','obbbbo','.oooo.'],{o:O,w:'#fff',b:'#7cc8ff'},9,12)+px(['oooooo','orrrro','oyyyyo','.oooo.'],{o:O,r:'#e35d6a',y:'#e9dcc7'},16,13)+rc(2,15,5,2,O)+rc(3,15,3,1,'#5cc96b')+rc(25,15,5,2,O)+rc(26,15,3,1,'#f2d06b')+rc(23,10,1,7,'#c9ced9')+rc(24,10,1,7,'#c98b52')+px(HAND,K,6,15)+px(HAND,K,22,14)},
+  front:(K,st)=>`<g class="steam">${rc(18,10,1,1,'#fff')+rc(20,9,1,1,'#fff')+rc(19,11,1,1,'#fff')}</g>`+px(['.wwww.','wwwwww','oooooo','obbbbo','.oooo.'],{o:O,w:'#fff',b:'#7cc8ff'},9,12)+px(['oooooo','orrrro','oyyyyo','.oooo.'],{o:O,r:'#e35d6a',y:'#e9dcc7'},16,13)+rc(2,15,5,2,O)+rc(3,15,3,1,'#5cc96b')+rc(25,15,5,2,O)+rc(26,15,3,1,'#f2d06b')+px(HAND,K,6,15)+(st==='study'?`<g class="eat">${rc(23,10,1,7,'#c9ced9')+px(HAND,K,22,14)}</g>`+rc(25,10,1,7,'#c98b52'):rc(23,10,1,7,'#c9ced9')+rc(24,10,1,7,'#c98b52')+px(HAND,K,22,14))},
  game:{k:'게임',free:1,hands:'game',
   front:()=>rc(22,7,9,7,O)+rc(23,8,7,5,'#7cc8ff')+rc(23,11,7,2,'#5cc96b')+rc(25,10,1,1,'#ff5d73')+rc(28,9,1,1,'#ffd45e')+rc(26,14,2,2,O)+rc(24,16,6,1,O)+rc(8,15,13,2,O)+RAIN.map((c,i)=>rc(9+i*2,15,2,1,c)).join('')+rc(2,12,3,5,O)+rc(3,13,1,3,'#8fe3c8')},
  rest:{k:'휴식',free:1,cup:1,
@@ -427,7 +431,7 @@ const DESKS={
  night:{k:'밤샘 창가',lamp:1,book:1,pen:1,
   back:()=>{let r=rc(2,1,28,15,O)+rc(3,2,26,13,'#2c3a66')+rc(24,3,3,3,'#f2d06b')+rc(25,3,2,2,'#2c3a66');for(const [x,y] of [[5,4],[9,3],[14,2],[20,4],[6,9],[27,9],[18,3]])r+=`<g class="twk">${rc(x,y,1,1,'#fff6c8')}</g>`;return r+rc(16,2,1,13,O)}},
  ramen:{k:'야식 라면',free:1,cup:1,
-  front:()=>`<g class="steam">${rc(24,9,1,1,'#fff')+rc(26,8,1,1,'#fff')+rc(25,10,1,1,'#fff')}</g>`+rc(29,7,1,6,'#c98b52')+rc(31,8,1,5,'#c98b52')+rc(23,12,8,1,O)+rc(23,13,8,1,'#f2d06b')+rc(25,13,2,1,'#fff')+rc(23,14,8,2,O)+rc(24,14,6,1,'#e35d6a')+rc(25,16,4,1,O)+rc(2,13,4,4,O)+rc(3,14,2,2,'#5cc96b')},
+  front:(K,st)=>`<g class="steam">${rc(24,9,1,1,'#fff')+rc(26,8,1,1,'#fff')+rc(25,10,1,1,'#fff')}</g>`+`<g class="${st==='study'?'eat':''}">${rc(29,7,1,6,'#c98b52')+rc(31,8,1,5,'#c98b52')}</g>`+rc(23,12,8,1,O)+rc(23,13,8,1,'#f2d06b')+rc(25,13,2,1,'#fff')+rc(23,14,8,2,O)+rc(24,14,6,1,'#e35d6a')+rc(25,16,4,1,O)+rc(2,13,4,4,O)+rc(3,14,2,2,'#5cc96b')},
  cat:{k:'고양이 집사',
   front:()=>px(['o....o..','oo..oo..','owwwwo..','oewweo..','owwwwo.o','owwwwwoo','oooooooo'],{o:O,w:'#f2b46a',e:O},23,10)+rc(2,14,4,3,O)+rc(3,15,2,1,'#e35d6a')+rc(6,16,2,1,'#e35d6a')},
  plant:{k:'식물 집사',
@@ -435,22 +439,48 @@ const DESKS={
  english:{k:'영단어 암기',
   front:()=>rc(2,12,6,5,O)+rc(3,13,4,3,'#fff')+rc(3,13,4,1,'#5aa9ff')+rc(4,15,2,1,O)+px(['.ooo.','obbGo','oGbbo','obGbo','.ooo.','..o..','.ooo.'],{o:O,b:'#7cc8ff',G:'#5cc96b'},24,9)},
  knit:{k:'뜨개질',free:1,hands:'',
-  front:K=>rc(9,13,1,4,'#c98b52')+rc(22,13,1,4,'#c98b52')+rc(10,14,12,3,O)+rc(11,15,10,1,'#e35d6a')+rc(11,14,10,1,'#f08a96')+px(HAND,K,8,14)+px(HAND,K,20,14)+rc(25,12,5,5,O)+rc(26,13,3,3,'#b18cff')+rc(27,14,1,1,'#d7b8ff')}
+  front:(K,st)=>rc(10,14,12,3,O)+rc(11,15,10,1,'#e35d6a')+rc(11,14,10,1,'#f08a96')+`<g class="${st==='study'?'tap':''}">${rc(9,13,1,4,'#c98b52')+px(HAND,K,8,14)}</g><g class="${st==='study'?'tap':''}" style="animation-delay:.18s">${rc(22,13,1,4,'#c98b52')+px(HAND,K,20,14)}</g>`+rc(25,12,5,5,O)+rc(26,13,3,3,'#b18cff')+rc(27,14,1,1,'#d7b8ff')}
 };
+const RISE=(x,y,c,d=0)=>`<g class="rise" style="animation-delay:${d}s">${px(NOTE,{o:c},x,y)}</g>`;
+const PUFF=(x,y,d=0)=>`<g class="rise" style="animation-delay:${d}s">${rc(x,y,1,1,'#fff')+rc(x+1,y-1,1,1,'#fff')}</g>`;
+const FL=(r,d=0)=>`<g class="flick" style="animation-delay:${d}s">${r}</g>`;
+const ACTS={
+ laptop:K=>`<g class="tap">${px(HAND,K,10,15)}</g><g class="tap" style="animation-delay:.15s">${px(HAND,K,18,15)}</g>`+FL(rc(15,16,1,1,'#fff'))+FL(rc(20,16,1,1,'#fff'),.25),
+ rec:()=>RISE(19,5,'#ffd45e')+RISE(5,3,'#a8dcc4',1),
+ lyrics:()=>RISE(19,6,'#b18cff')+RISE(9,4,'#ff8fbf',1),
+ music:()=>RISE(20,3,'#a07ad6',.5),
+ game:()=>FL(rc(24,9,2,1,'#fff')+rc(28,11,1,1,'#ff5d73'))+FL(rc(26,10,1,1,'#ffd45e'),.25),
+ rest:()=>PUFF(20,9)+PUFF(22,8,1),
+ cafe:()=>PUFF(4,10)+PUFF(5,9,1),
+ code:()=>FL(rc(8,11,1,1,'#fff'))+FL(rc(4,12,4,1,'#ff8fbf'),.5),
+ draw:()=>FL(rc(16,14,1,1,'#ff5d73')+rc(12,12,1,1,'#5aa9ff'),.3),
+ cover:()=>FL(rc(2,5,5,5,'#fffbe0')),
+ ramen:()=>PUFF(24,9)+PUFF(26,8,1),
+ meal:()=>PUFF(18,10)+PUFF(19,9,1),
+ cat:()=>`<g class="rise">${px(['.oo.oo.','orrorro','.orrro.','..oro..','...o...'],{o:O,r:'#ff8fbf'},24,4)}</g>`+FL(rc(30,14,1,1,O)),
+ plant:()=>FL(rc(3,9,1,1,'#fff6c8')+rc(27,9,1,1,'#fff6c8'))+FL(rc(6,11,1,1,'#fff6c8'),.4),
+ english:()=>FL(rc(3,13,4,1,'#ff9f5a')),
+ tablet:()=>FL(rc(16,15,3,1,'#5aa9ff')),
+ night:()=>FL(rc(12,3,1,1,'#fff6c8'),.3),
+ exam:()=>FL(rc(28,7,1,1,'#fff'))
+};
+for(const k in ACTS)if(DESKS[k])DESKS[k].act=ACTS[k];
 function seatSVG(an,c,st,o={},delay=0){
  const C=charCols(an,c);const K={o:O,w:C.w,r:c,R:dark(c),b:'#7fd3ff',z:'#a07ad6',y:'#ffd45e',f:'#fffbe8'};
  const D=DESKS[o.dk]||DESKS.basic;
- let s=`<svg class="ch" viewBox="0 0 32 24" aria-hidden="true">`+(D.part??PART)+(D.back?D.back(K):'');
+ let s=`<svg class="ch" viewBox="0 0 32 24" aria-hidden="true">`+(D.part??PART)+(D.back?D.back(K,st):'');
  if(st==='study'&&D.lamp)s+=rc(24,16,6,1,'#ffe9a8');
  if(o.tier>=2)s+=`<g class="fire">${px(FLAME,{f:'#ff8a3d',Y:'#ffd45e'},6,1)}</g>`;
  if(o.tier>=3)s+=`<g class="twk">${SPARK(4,4)+SPARK(27,3)+SPARK(3,13)}</g>`;
  const map=charMap(an,st,o);let lid='';
  const dy=(AN[an]||{}).ey||0;const ex=EXS[o.ex]?o.ex:'basic';
  if(st!=='sleep'&&!(st!=='away'&&NOBLINK.includes(ex))&&o.gl!=='sun')for(const [x,y] of eyesOf(st,ex)){if(ex==='wink'&&x>8&&st!=='away')continue;const ch=(map[y+dy-1]||'')[x];const col=C[ch]&&!'exHT'.includes(ch)?C[ch]:C.w;lid+=rc(x+8,y+dy+3,1,1,col)}
- s+=`<g class="mc" style="animation-delay:-${(delay%1.1).toFixed(2)}s">${px(map,C,8,3)}${lid?`<g class="blk" style="animation-delay:${delay}s">${lid}</g>`:''}</g>`+DESK+(D.lamp?px(LAMP,K,24,8):'')+(D.front?D.front(K):'');
- const H=D.hands===''?'':D.hands==='game'?px(HAND,K,8,13)+px(HAND,K,16,13):D.hands==='music'?px(HAND,K,9,12)+px(HAND,K,18,12):D.hands==='draw'?px(HAND,K,7,16)+px(HAND,K,19,13)+rc(18,12,1,1,O):px(HAND,K,7,16)+px(HAND,K,21,16);
+ s+=`<g class="mc" style="animation-delay:-${(delay%1.1).toFixed(2)}s">${px(map,C,8,3)}${lid?`<g class="blk" style="animation-delay:${delay}s">${lid}</g>`:''}</g>`+DESK+(D.lamp?px(LAMP,K,24,8):'')+(D.front?D.front(K,st):'');
+ const PENC=rc(24,10,1,1,O)+rc(24,11,1,1,'#ff8fbf')+rc(24,12,1,1,'#ffd45e')+rc(23,13,1,2,'#ffd45e')+rc(22,15,1,1,O);
+ const tp=(h,d)=>st==='study'?`<g class="tap" style="animation-delay:${d}s">${h}</g>`:h,wr=h=>st==='study'?`<g class="write">${h}</g>`:h;
+ const H=D.hands===''?'':D.hands==='game'?tp(px(HAND,K,8,13),0)+tp(px(HAND,K,16,13),.18):D.hands==='music'?tp(px(HAND,K,9,12),0)+tp(px(HAND,K,18,12),.25):D.hands==='draw'?px(HAND,K,7,16)+wr(px(HAND,K,19,13)+rc(18,12,1,1,O)):px(HAND,K,7,16)+wr(px(HAND,K,21,16)+((D.pen||D.hands===undefined)&&st==='study'?PENC:''));
  const book=D.book?px(BOOK,K,11,15):'';
- if(st==='study')s+=(D.lamp?rc(25,12,4,1,'#fff3b0'):'')+book+H+((D.pen||D.hands===undefined)?`<g class="pen">${rc(24,10,1,1,O)+rc(24,11,1,1,'#ff8fbf')+rc(24,12,1,1,'#ffd45e')+rc(23,13,1,2,'#ffd45e')+rc(22,15,1,1,O)}</g>`:'');
+ if(st==='study')s+=(D.lamp?rc(25,12,4,1,'#fff3b0'):'')+book+H+(D.act?D.act(K):'');
  else if(st==='sleep')s+=book+H+`<g class="zz">${px(Z,K,25,0)}</g>`;
  else if(st==='break')s+=D.cup?H:px(MUG,K,19,12)+px(HAND,K,7,16)+`<g class="steam">${rc(20,10,1,1,'#fff')+rc(21,9,1,1,'#fff')+rc(22,10,1,1,'#fff')}</g>`;
  else if(st==='away')s+=px(PHONE,K,20,10)+px(HAND,K,19,14)+px(HAND,K,7,16)+`<g class="alert">${rc(25,0,5,7,O)+rc(26,1,3,5,'#ff5d73')+rc(27,2,1,2,'#fff')+rc(27,5,1,1,'#fff')}</g>`;
